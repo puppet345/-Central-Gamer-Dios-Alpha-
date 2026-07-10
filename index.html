@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¡Central Gamer Dios Alpha!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { 
+            background-color: #030712; 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            touch-action: manipulation; /* Optimización Móvil */
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .gamer-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%); }
+        .neon-border-cyan { border: 2px solid #06b6d4; box-shadow: 0 0 10px rgba(6, 182, 212, 0.3); }
+        .neon-border-purple { border: 2px solid #a855f7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.3); }
+        .neon-border-green { border: 2px solid #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.3); }
+        .neon-border-orange { border: 2px solid #f97316; box-shadow: 0 0 10px rgba(249, 115, 22, 0.3); }
+        .neon-border-red { border: 2px solid #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+        .neon-border-yellow { border: 2px solid #eab308; box-shadow: 0 0 10px rgba(234, 179, 8, 0.3); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .achievement-locked { opacity: 0.3; filter: grayscale(100%); }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col items-center sm:p-4 pb-0">
+
+    <!-- HEADER GLOBAL MÓVIL -->
+    <header class="w-full max-w-md bg-slate-900/95 border-b border-slate-700 backdrop-blur p-4 flex justify-between items-center shadow-2xl sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-tr from-rose-500 to-purple-600 rounded-full flex items-center justify-center text-xl shadow-lg">🔥</div>
+            <div>
+                <h1 class="font-black text-sm tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-purple-400">HUB v6.0</h1>
+                <p class="text-[10px] text-gray-400">Rango: <span id="player-rank" class="text-rose-400 font-bold">NOVATO</span></p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleFX()" id="fx-btn" class="text-gray-400 p-1 bg-slate-800 rounded-full" title="Modo Ahorro"><i data-lucide="zap-off" class="w-4 h-4"></i></button>
+            <div class="bg-black/60 px-2 py-1 rounded-xl border border-yellow-500/50 text-right shadow-inner">
+                <span class="text-[8px] uppercase font-bold text-gray-400 block tracking-widest">Balance</span>
+                <span id="global-coins" class="text-base font-black text-yellow-400">🪙 0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="w-full max-w-md flex-1 flex flex-col mb-20 overflow-y-auto no-scrollbar p-2 pb-6">
+        
+        <!-- ================= PÁGINA 1: ARCADE (9 JUEGOS) ================= -->
+        <div id="page-home" class="page-content flex flex-col gap-3">
+            
+            <!-- BONO DIARIO -->
+            <button id="daily-btn" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 p-3 rounded-2xl font-black text-sm shadow-lg flex justify-between items-center active:scale-95 transition-transform">
+                <span>🎁 RECLAMAR BONO DIARIO</span>
+                <span class="bg-black/40 px-2 py-1 rounded text-yellow-400">+5,000 🪙</span>
+            </button>
+
+            <!-- 1. SONIC -->
+            <section class="gamer-gradient rounded-2xl p-3 neon-border-cyan relative overflow-hidden h-32 flex flex-col justify-between">
+                <div><h2 class="text-xs font-black text-cyan-400 flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i> SONIC CLICKER</h2><p class="text-[9px] text-gray-400">1 moneda por tap.</p></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <button id="sonic-btn" class="hidden absolute bg-cyan-500 w-10 h-10 rounded-full text-xl flex items-center justify-center active:bg-white transition-colors">🦔</button>
+                    <button id="start-sonic" class="bg-cyan-600 text-white font-black px-4 py-1.5 rounded-lg text-xs active:scale-95 shadow-lg">INICIAR (6s)</button>
+                </div>
+                <div id="sonic-timer" class="text-right text-[10px] font-black text-cyan-300 z-10"></div>
+            </section>
+
+            <!-- 2. SIMULADOR DE ENTREGAS -->
+            <section class="gamer-gradient rounded-2xl p-3 neon-border-purple relative h-32 flex flex-col justify-between">
+                <div><h2 class="text-xs font-black text-purple-400 flex items-center gap-1"><i data-lucide="package" class="w-3 h-3"></i> ENTREGAS EXTREMAS</h2><p class="text-[9px] text-gray-400">Mantén el equilibrio del paquete.</p></div>
+                <div class="w-full bg-slate-800 h-6 rounded-full relative overflow-hidden border border-slate-600">
+                    <div id="balance-cursor" class="absolute w-8 h-full bg-purple-500 rounded-full left-1/2 -translate-x-1/2 transition-all duration-75">📦</div>
+                    <div class="absolute w-2 h-full bg-red-500 left-0"></div>
+                    <div class="absolute w-2 h-full bg-red-500 right-0"></div>
+                </div>
+                <div class="flex justify-between mt-2">
+                    <button id="bal-left" class="bg-slate-700 py-1 px-4 rounded text-xs font-bold active:bg-purple-600">⬅️</button>
+                    <button id="start-balance" class="bg-purple-600 py-1 px-4 rounded text-xs font-bold active:bg-purple-400">JUGAR</button>
+                    <button id="bal-right" class="bg-slate-700 py-1 px-4 rounded text-xs font-bold active:bg-purple-600">➡️</button>
+                </div>
+            </section>
+
+            <!-- 3. BAT-REFLEJOS -->
+            <section class="gamer-gradient rounded-2xl p-3 neon-border-orange relative h-auto flex flex-col justify-between">
+                <div><h2 class="text-xs font-black text-orange-400 flex items-center gap-1"><i data-lucide="crosshair" class="w-3 h-3"></i> BAT-REFLEJOS</h2><p class="text-[9px] text-gray-400">Atrapa a los villanos rápido.</p></div>
+                <div class="grid grid-cols-3 gap-1 mt-2">
+                    <!-- Generados dinámicamente -->
+                    <div class="bg-slate-800 h-12 rounded flex items-center justify-center text-2xl mole-hole" id="hole-0"></div>
+                    <div class="bg-slate-800 h-12 rounded flex items-center justify-center text-2xl mole-hole" id="hole-1"></div>
+                    <div class="bg-slate-800 h-12 rounded flex items-center justify-center text-2xl mole-hole" id="hole-2"></div>
+                    <div class="bg-slate-800 h-12 rounded flex items-center justify-center text-2xl mole-hole" id="hole-3"></div>
+                    <div class="bg-slate-800 h-12 rounded flex items-center justify-center text-2xl mole-hole" id="hole-4"></div>
+                    <div class="bg-slate-800 h-12 rounded flex items-center justify-center text-2xl mole-hole" id="hole-5"></div>
+                </div>
+                <button id="start-bat" class="w-full mt-2 bg-orange-600 py-1.5 rounded text-xs font-bold active:bg-orange-400">INICIAR ALERTA</button>
+            </section>
+
+            <!-- 4. MEMORIA DE POCIONES -->
+            <section class="gamer-gradient rounded-2xl p-3 neon-border-green relative h-auto">
+                <div><h2 class="text-xs font-black text-green-400 flex items-center gap-1"><i data-lucide="flask-conical" class="w-3 h-3"></i> SECUENCIA DE POCIONES</h2><p class="text-[9px] text-gray-400">Repite la receta de colores.</p></div>
+                <div class="flex justify-center gap-2 mt-2" id="simon-pads">
+                    <button id="simon-0" class="w-12 h-12 rounded-full bg-red-900 opacity-50 transition-all"></button>
+                    <button id="simon-1" class="w-12 h-12 rounded-full bg-blue-900 opacity-50 transition-all"></button>
+                    <button id="simon-2" class="w-12 h-12 rounded-full bg-green-900 opacity-50 transition-all"></button>
+                    <button id="simon-3" class="w-12 h-12 rounded-full bg-yellow-900 opacity-50 transition-all"></button>
+                </div>
+                <button id="start-simon" class="w-full mt-3 bg-green-600 py-1.5 rounded text-xs font-bold">MEZCLAR</button>
+            </section>
+
+            <!-- 5. LUCKY BLOCK -->
+            <section class="gamer-gradient rounded-2xl p-3 neon-border-cyan flex justify-between items-center">
+                <div><h2 class="text-xs font-black text-cyan-400 flex items-center gap-1"><i data-lucide="pickaxe" class="w-3 h-3"></i> LUCKY BLOCK</h2><p class="text-[9px] text-gray-400">Diamante o Creeper.</p></div>
+                <button id="mine-block" class="text-4xl active:scale-75 transition-transform">🟩</button>
+            </section>
+
+            <!-- 6. PENALES -->
+            <section class="gamer-gradient rounded-2xl p-3 neon-border-red flex flex-col gap-2">
+                <div><h2 class="text-xs font-black text-red-400 flex items-center gap-1"><i data-lucide="footprints" class="w-3 h-3"></i> PENALES VS IA</h2></div>
+                <div class="grid grid-cols-3 gap-1">
+                    <button onclick="shootPenalty('izq')" class="bg-slate-800 py-2 rounded text-xs font-bold">⬅️</button>
+                    <button onclick="shootPenalty('centro')" class="bg-slate-800 py-2 rounded text-xs font-bold">⬆️</button>
+                    <button onclick="shootPenalty('der')" class="bg-slate-800 py-2 rounded text-xs font-bold">➡️</button>
+                </div>
+            </section>
+
+            <!-- 7. MEGA TRIVIA (Mitología, Juegos, Lore) -->
+            <section class="gamer-gradient rounded-2xl p-3 neon-border-yellow text-center">
+                <h2 class="text-xs font-black text-yellow-400 mb-1 flex items-center justify-center gap-1"><i data-lucide="brain" class="w-3 h-3"></i> MEGA TRIVIA</h2>
+                <p id="quiz-question" class="text-[10px] text-slate-300 my-2 font-bold h-8 flex items-center justify-center leading-tight"></p>
+                <div id="quiz-options" class="grid grid-cols-2 gap-1 mt-1"></div>
+            </section>
+
+        </div>
+
+        <!-- ================= PÁGINA 2: GACHA (20 ITEMS) ================= -->
+        <div id="page-gacha" class="page-content hidden flex flex-col gap-4 h-full">
+            <section class="gamer-gradient rounded-3xl p-4 neon-border-purple text-center flex flex-col justify-center items-center gap-4 py-8">
+                <div class="text-6xl animate-bounce drop-shadow-2xl">🔮</div>
+                <div>
+                    <h2 class="text-xl font-black text-purple-400">MEGA GACHA MÓVIL</h2>
+                    <p class="text-[10px] text-slate-400 mt-2">Cuesta 🪙 250 por tiro. ¡Saca 3 repetidos y craftea bonos gigantes!</p>
+                </div>
+                <button id="open-gacha" class="bg-purple-600 hover:bg-purple-500 text-white font-black px-6 py-4 rounded-2xl text-base shadow-xl active:scale-95 w-full mt-2">TIRAR DEL GACHA (250 🪙)</button>
+                <div id="gacha-display" class="mt-4 text-xl h-10 flex items-center justify-center font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-cyan-300"></div>
+            </section>
+        </div>
+
+        <!-- ================= PÁGINA 3: INVENTARIO ================= -->
+        <div id="page-inventory" class="page-content hidden flex flex-col gap-3">
+            <div class="bg-slate-900 border border-emerald-500/30 p-2 rounded-xl text-center">
+                <h2 class="text-xs font-black text-emerald-400">BÓVEDA DE COLECCIÓN</h2>
+                <p class="text-[9px] text-gray-400">Junta 3 iguales para ganar 🪙 2,500.</p>
+            </div>
+            <div id="inventory-grid" class="grid grid-cols-4 gap-1 p-1"></div>
+        </div>
+
+        <!-- ================= PÁGINA 4: TIENDA EXTREMA (15 CUPONES INFLADOS) ================= -->
+        <div id="page-shop" class="page-content hidden flex flex-col gap-2">
+            <div class="bg-yellow-900/40 border border-yellow-500/50 p-2 rounded-xl text-center sticky top-0 z-10 backdrop-blur-md">
+                <p class="text-[9px] text-yellow-400 font-bold">MERCADO NEGRO: ¡Precios para verdaderos Grinders!</p>
+            </div>
+            <div class="flex flex-col gap-1.5 p-1" id="shop-container"></div>
+        </div>
+
+        <!-- ================= PÁGINA 5: LOGROS ================= -->
+        <div id="page-achievements" class="page-content hidden flex flex-col gap-2">
+            <div class="bg-blue-900/40 border border-blue-500/50 p-2 rounded-xl text-center">
+                <h2 class="text-xs font-black text-blue-400">MEDALLAS DE HONOR</h2>
+                <p class="text-[9px] text-gray-400">Desbloquea logros farmeando.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="achievements-container">
+                <!-- Dinámico -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (5 TABS) -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-slate-950/95 border-t border-slate-800 backdrop-blur-xl h-14 flex justify-around items-center px-1 shadow-[0_-5px_25px_rgba(0,0,0,0.5)] z-50">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-cyan-400 font-bold text-[8px] flex-1">
+            <i data-lucide="gamepad-2" class="w-5 h-5 mb-0.5"></i>Arcade
+        </button>
+        <button onclick="switchTab('gacha')" id="nav-gacha" class="flex flex-col items-center text-gray-500 font-bold text-[8px] flex-1">
+            <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>Gacha
+        </button>
+        <button onclick="switchTab('inventory')" id="nav-inventory" class="flex flex-col items-center text-gray-500 font-bold text-[8px] flex-1">
+            <i data-lucide="backpack" class="w-5 h-5 mb-0.5"></i>Bóveda
+        </button>
+        <button onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center text-gray-500 font-bold text-[8px] flex-1">
+            <i data-lucide="shopping-cart" class="w-5 h-5 mb-0.5"></i>Tienda
+        </button>
+        <button onclick="switchTab('achievements')" id="nav-achievements" class="flex flex-col items-center text-gray-500 font-bold text-[8px] flex-1">
+            <i data-lucide="award" class="w-5 h-5 mb-0.5"></i>Logros
+        </button>
+    </nav>
+
+    <script>
+        lucide.createIcons();
+        
+        // ECONOMÍA
+        let globalCoins = 0;
+        let totalFarmed = 0; // Para sistema de niveles
+        let fxEnabled = true;
+
+        // VIBRACIÓN HÁPTICA MÓVIL
+        function vib(ms = 50) {
+            if (navigator.vibrate) navigator.vibrate(ms);
+        }
+
+        function toggleFX() {
+            fxEnabled = !fxEnabled;
+            document.getElementById('fx-btn').innerHTML = fxEnabled ? '<i data-lucide="zap" class="w-4 h-4 text-cyan-400"></i>' : '<i data-lucide="zap-off" class="w-4 h-4 text-gray-400"></i>';
+            lucide.createIcons();
+            vib(30);
+        }
+
+        function myConfetti(opts) {
+            if(fxEnabled) confetti(opts);
+        }
+
+        // SISTEMA DE NIVELES Y ACTUALIZACIÓN DE MONEDAS
+        function updateGlobalCoins(val) {
+            globalCoins = Math.max(0, globalCoins + val);
+            if(val > 0) totalFarmed += val;
+            
+            // Animación de contador
+            document.getElementById('global-coins').innerText = `🪙 ${globalCoins.toLocaleString()}`;
+            
+            // Lógica de Niveles
+            const rankEl = document.getElementById('player-rank');
+            if(totalFarmed > 1000000) rankEl.innerText = "DIOS DEL GRIND";
+            else if(totalFarmed > 500000) rankEl.innerText = "LEYENDA DE OHIO";
+            else if(totalFarmed > 100000) rankEl.innerText = "ALPHA RIZZLER";
+            else if(totalFarmed > 10000) rankEl.innerText = "PRO GAMER";
+            
+            checkAchievements();
+        }
+
+        // NAVEGACIÓN
+        function switchTab(tabId) {
+            vib(20);
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`page-${tabId}`).classList.remove('hidden');
+            if (tabId === 'inventory') renderInventory();
+            if (tabId === 'achievements') renderAchievements();
+            
+            const colors = { 'home': 'text-cyan-400', 'gacha': 'text-purple-400', 'inventory': 'text-emerald-400', 'shop': 'text-yellow-400', 'achievements': 'text-blue-400' };
+            ['home', 'gacha', 'inventory', 'shop', 'achievements'].forEach(t => {
+                const btn = document.getElementById(`nav-${t}`);
+                btn.className = `flex flex-col items-center font-bold text-[8px] flex-1 transition-all ${t === tabId ? colors[t] : 'text-gray-500'}`;
+            });
+        }
+
+        // ================= FUNCIÓN 2: BONO DIARIO =================
+        document.getElementById('daily-btn').addEventListener('click', (e) => {
+            vib(100);
+            const lastClaim = localStorage.getItem('lastClaim');
+            const now = new Date().toDateString();
+            if(lastClaim === now) {
+                alert("Ya reclamaste el bono de hoy. Regresa mañana.");
+            } else {
+                localStorage.setItem('lastClaim', now);
+                updateGlobalCoins(5000);
+                myConfetti({particleCount: 150, spread: 80, origin: {y: 0.2}});
+                e.currentTarget.classList.add('opacity-50', 'pointer-events-none');
+            }
+        });
+        if(localStorage.getItem('lastClaim') === new Date().toDateString()) {
+            document.getElementById('daily-btn').classList.add('opacity-50', 'pointer-events-none');
+        }
+
+        // ================= GACHA DATA (20 ÍTEMS LORE + SPONSORS) =================
+        const gachaPool = [
+            { id: "i1", icon: "🦊", name: "Foxy Legend" }, { id: "i2", icon: "🐻", name: "Freddy Gold" },
+            { id: "i3", icon: "💎", name: "Dominus" }, { id: "i4", icon: "⚽", name: "Messi TOTY" },
+            { id: "i5", icon: "💀", name: "Pase Ohio" }, { id: "i6", icon: "🟩", name: "Netherite" },
+            { id: "i7", icon: "💧", name: "Kit Electrolit" }, // Nods to sponsors
+            { id: "i8", icon: "🫧", name: "Peñafiel Mágico" },
+            { id: "i9", icon: "🏺", name: "Reliquia Apaseo" }, // Nods to origin
+            { id: "i10", icon: "🐐", name: "CR7 Suuu" }, { id: "i11", icon: "⛏️", name: "Pico Diamante" },
+            { id: "i12", icon: "🍎", name: "Manzana OP" }, { id: "i13", icon: "🦇", name: "Batarang" }, // Nods to Batman
+            { id: "i14", icon: "🐺", name: "Medallón Brujo" }, // Nods to Witcher
+            { id: "i15", icon: "👁️", name: "Ojo de Horus" }, // Mitología
+            { id: "i16", icon: "⚡", name: "Rayo de Zeus" },
+            { id: "i17", icon: "🎧", name: "AirPods Pro" },
+            { id: "i18", icon: "📦", name: "Carga de Sam" }, // Nods to Death Stranding
+            { id: "i19", icon: "📱", name: "iPad Pro" },
+            { id: "i20", icon: "👑", name: "Corona Alpha" }
+        ];
+        let inventory = {}; gachaPool.forEach(i => inventory[i.id] = 0);
+
+        // ================= SHOP DATA (INFLACIÓN EXTREMA) =================
+        const shopItems = [
+            { icon: "🍬", name: "3 Dulces", desc: "De la tiendita", cost: 10000 },
+            { icon: "🧹", name: "Exención de Quehacer", desc: "Yo limpio hoy", cost: 25000 },
+            { icon: "🎵", name: "Pase VIP Apple Music", desc: "Arma tu playlist", cost: 40000 },
+            { icon: "🎮", name: "Pase Consola Premium", desc: "The Witcher o Batman", cost: 60000 },
+            { icon: "🍔", name: "Combo Papas + Refresco", desc: "Yo invito", cost: 85000 },
+            { icon: "🎟️", name: "100 Robux", desc: "Código Digital", cost: 120000 },
+            { icon: "💪", name: "Clase Calistenia", desc: "Entrena conmigo", cost: 150000 },
+            { icon: "🍟", name: "Cajita Feliz", desc: "Delivery sorpresa", cost: 200000 },
+            { icon: "🍕", name: "Pizza Delivery", desc: "Tu favorita entera", cost: 350000 },
+            { icon: "🗺️", name: "Tour Queretano", desc: "Salida al centro", cost: 500000 },
+            { icon: "👑", name: "Dueño de TV", desc: "Mando absoluto 48h", cost: 750000 },
+            { icon: "💎", name: "400 Robux", desc: "Para tu skin", cost: 1000000 },
+            { icon: "✈️", name: "Viaje a Ixtapa", desc: "Paquete turístico", cost: 2500000 },
+            { icon: "🚀", name: "800 Robux", desc: "Riqueza total", cost: 3500000 },
+            { icon: "🌵", name: "Viaje a Tequila", desc: "Aventura Suprema", cost: 5000000 }
+        ];
+
+        // ================= QUIZ DATA (15 PREGUNTAS) =================
+        const quizData = [
+            { q: "¿Mineral más valioso de Minecraft?", o: ["Diamante", "Netherite"], a: 1, r: 150 },
+            { q: "¿Bebida oficial de la recuperación?", o: ["Electrolit", "Jugo"], a: 0, r: 150 },
+            { q: "¿Protagonista de The Witcher 3?", o: ["Geralt de Rivia", "Batman"], a: 0, r: 150 },
+            { q: "¿Dios del inframundo griego?", o: ["Zeus", "Hades"], a: 1, r: 150 },
+            { q: "¿Mejor plataforma musical?", o: ["Spotify", "Apple Music"], a: 1, r: 250 }, // Nod especial
+            { q: "¿En qué estado está Querétaro?", o: ["Guanajuato", "Querétaro"], a: 1, r: 150 },
+            { q: "¿Quién hace las entregas en Death Stranding?", o: ["Sam Bridges", "Mario"], a: 0, r: 150 },
+            { q: "¿Animal sagrado en el Antiguo Egipto?", o: ["Gato", "Perro"], a: 0, r: 150 },
+            { q: "¿Quién defiende Ciudad Gótica?", o: ["Superman", "Batman"], a: 1, r: 150 },
+            { q: "¿De qué municipio es Apaseo el Alto?", o: ["Guanajuato", "Jalisco"], a: 0, r: 150 },
+            { q: "¿Moneda oficial de Roblox?", o: ["V-Bucks", "Robux"], a: 1, r: 150 },
+            { q: "¿Cuál es un ejercicio de Calistenia?", o: ["Dominadas", "Press de banca"], a: 0, r: 150 },
+            { q: "¿A qué se dedica un Turismólogo?", o: ["Construir casas", "Gestionar viajes"], a: 1, r: 150 },
+            { q: "¿Qué animatrónico es un zorro pirata?", o: ["Bonnie", "Foxy"], a: 1, r: 150 },
+            { q: "¿Dios del sol egipcio?", o: ["Ra", "Anubis"], a: 0, r: 150 }
+        ];
+
+        // ================= MINIJUEGOS LÓGICA =================
+        
+        // 1. SONIC
+        let sonicInt;
+        document.getElementById('start-sonic').addEventListener('click', (e) => {
+            vib();
+            const btn = e.target; const sBtn = document.getElementById('sonic-btn'); const tmr = document.getElementById('sonic-timer');
+            btn.classList.add('hidden'); sBtn.classList.remove('hidden');
+            let t = 6; tmr.innerText = `⏳ ${t}s`;
+            const move = () => { sBtn.style.left = `${Math.random()*80}%`; sBtn.style.top = `${Math.random()*80}%`; }; move();
+            sonicInt = setInterval(() => {
+                t--; tmr.innerText = `⏳ ${t}s`;
+                if(t<=0){ clearInterval(sonicInt); sBtn.classList.add('hidden'); btn.classList.remove('hidden'); }
+            }, 1000);
+            sBtn.onclick = () => { vib(20); updateGlobalCoins(25); move(); }; // Inflated coin earn
+        });
+
+        // 2. SIMULADOR DE ENTREGAS
+        let balPos = 50; let balInt; let balActive = false;
+        const balCursor = document.getElementById('balance-cursor');
+        document.getElementById('start-balance').addEventListener('click', (e) => {
+            vib();
+            if(balActive) return;
+            balActive = true; e.target.innerText = "EN RUTA..."; balPos = 50;
+            let dir = Math.random() > 0.5 ? 1 : -1;
+            balInt = setInterval(() => {
+                dir += (Math.random() - 0.5) * 2; // Viento aleatorio
+                balPos += dir;
+                balCursor.style.left = `${balPos}%`;
+                if(balPos <= 5 || balPos >= 95) {
+                    clearInterval(balInt); balActive = false; e.target.innerText = "CAYÓ (-100)"; updateGlobalCoins(-100); vib(200);
+                    setTimeout(()=> e.target.innerText = "JUGAR", 1000);
+                }
+            }, 100);
+            setTimeout(() => {
+                if(balActive) { clearInterval(balInt); balActive = false; e.target.innerText = "ENTREGADO +300"; updateGlobalCoins(300); myConfetti({particleCount:20}); setTimeout(()=> e.target.innerText = "JUGAR", 1000); }
+            }, 5000); // Sobrevive 5 segs
+        });
+        document.getElementById('bal-left').onclick = () => { if(balActive) { balPos -= 8; vib(10); } };
+        document.getElementById('bal-right').onclick = () => { if(balActive) { balPos += 8; vib(10); } };
+
+        // 3. BAT-REFLEJOS (Whack a mole)
+        let batActive = false; let batScore = 0;
+        document.getElementById('start-bat').onclick = (e) => {
+            vib(); if(batActive) return; batActive = true; batScore = 0; let plays = 0;
+            e.target.innerText = "¡ATRAPA!";
+            const moles = document.querySelectorAll('.mole-hole');
+            const runBat = setInterval(() => {
+                moles.forEach(m => { m.innerText = ""; m.onclick = null; });
+                if(plays >= 6) { clearInterval(runBat); batActive = false; e.target.innerText = `FIN: ${batScore}/6 (+${batScore*50}🪙)`; updateGlobalCoins(batScore*50); setTimeout(()=>e.target.innerText="INICIAR ALERTA", 2000); return; }
+                const hole = moles[Math.floor(Math.random()*6)];
+                hole.innerText = ["🦇","🤡","🐧"][Math.floor(Math.random()*3)];
+                hole.onclick = () => { vib(20); hole.innerText = "💥"; batScore++; hole.onclick = null; };
+                plays++;
+            }, 800);
+        };
+
+        // 4. MEMORIA DE POCIONES
+        let simonSeq = []; let simonPlayerSeq = []; let simonActive = false;
+        document.getElementById('start-simon').onclick = (e) => {
+            vib(); if(simonActive) return; simonActive = true; simonSeq = []; simonPlayerSeq = [];
+            for(let i=0; i<3; i++) simonSeq.push(Math.floor(Math.random()*4));
+            e.target.innerText = "OBSERVA...";
+            let i = 0;
+            const iv = setInterval(() => {
+                if(i >= simonSeq.length) { clearInterval(iv); e.target.innerText = "TU TURNO"; return; }
+                const pad = document.getElementById(`simon-${simonSeq[i]}`);
+                pad.classList.remove('opacity-50'); pad.classList.add('bg-white');
+                vib(50);
+                setTimeout(() => { pad.classList.add('opacity-50'); pad.classList.remove('bg-white'); }, 400);
+                i++;
+            }, 800);
+        };
+        for(let j=0; j<4; j++) {
+            document.getElementById(`simon-${j}`).onclick = () => {
+                if(!simonActive || document.getElementById('start-simon').innerText === "OBSERVA...") return;
+                vib(20); const pad = document.getElementById(`simon-${j}`);
+                pad.classList.remove('opacity-50'); setTimeout(()=>pad.classList.add('opacity-50'), 200);
+                simonPlayerSeq.push(j);
+                if(simonPlayerSeq[simonPlayerSeq.length-1] !== simonSeq[simonPlayerSeq.length-1]) {
+                    document.getElementById('start-simon').innerText = "ERROR (-50)"; updateGlobalCoins(-50); simonActive = false;
+                    setTimeout(()=>document.getElementById('start-simon').innerText="MEZCLAR", 1000);
+                } else if(simonPlayerSeq.length === simonSeq.length) {
+                    document.getElementById('start-simon').innerText = "¡POCIÓN CREADA! (+400)"; updateGlobalCoins(400); myConfetti(); simonActive = false;
+                    setTimeout(()=>document.getElementById('start-simon').innerText="MEZCLAR", 1500);
+                }
+            };
+        }
+
+        // 5. LUCKY BLOCK
+        document.getElementById('mine-block').addEventListener('click', () => {
+            vib(30); const r = Math.random(); 
+            if(r > 0.8) { updateGlobalCoins(120); myConfetti({particleCount:10}); } // Diamante
+            else if(r > 0.3) { updateGlobalCoins(30); } // Piedra
+            else { updateGlobalCoins(-60); vib(150); } // Creeper
+        });
+
+        // 6. PENALES
+        function shootPenalty(pChoice) {
+            vib(30); const gChoice = ['izq', 'centro', 'der'][Math.floor(Math.random() * 3)];
+            if(pChoice === gChoice) { updateGlobalCoins(0); } // Atajado
+            else { updateGlobalCoins(100); myConfetti({particleCount: 15}); } // Golazo
+        }
+
+        // 7. MEGA TRIVIA
+        let cQuizIdx = 0;
+        function loadQuiz() {
+            const q = quizData[cQuizIdx];
+            document.getElementById('quiz-question').innerText = q.q;
+            const container = document.getElementById('quiz-options'); container.innerHTML = '';
+            q.o.forEach((opt, idx) => {
+                container.innerHTML += `<button onclick="checkQ(${idx})" class="bg-slate-800 py-1.5 rounded text-[9px] font-bold active:bg-yellow-600">${opt}</button>`;
+            });
+        }
+        function checkQ(idx) {
+            vib(20);
+            if(idx === quizData[cQuizIdx].a) { updateGlobalCoins(quizData[cQuizIdx].r); myConfetti({particleCount:10}); }
+            else { updateGlobalCoins(-50); }
+            cQuizIdx = (cQuizIdx + 1) % quizData.length; loadQuiz();
+        }
+        loadQuiz();
+
+        // ================= GACHA & INVENTARIO =================
+        document.getElementById('open-gacha').addEventListener('click', () => {
+            vib(50);
+            if(globalCoins >= 250) {
+                updateGlobalCoins(-250);
+                const disp = document.getElementById('gacha-display'); disp.innerText = "⚡";
+                setTimeout(() => {
+                    const drop = gachaPool[Math.floor(Math.random() * gachaPool.length)];
+                    inventory[drop.id]++;
+                    disp.innerText = `${drop.icon} ${drop.name}`;
+                    myConfetti({ particleCount: 50, spread: 70 });
+                    vib(100);
+                }, 400);
+            } else { alert("Faltan monedas."); }
+        });
+
+        function renderInventory() {
+            const grid = document.getElementById('inventory-grid'); grid.innerHTML = '';
+            gachaPool.forEach(i => {
+                const c = inventory[i.id]; const canT = c >= 3;
+                grid.innerHTML += `
+                    <div class="bg-slate-800 border ${canT ? 'border-emerald-500 bg-emerald-900/30' : 'border-slate-700'} p-1.5 rounded-lg text-center flex flex-col justify-between aspect-square">
+                        <div class="text-2xl">${i.icon}</div>
+                        <div class="text-[7px] font-bold leading-tight mt-0.5 truncate">${i.name}</div>
+                        <div class="text-[8px] mt-0.5 text-gray-300 font-black">x${c}/3</div>
+                        ${canT ? `<button onclick="trade('${i.id}')" class="mt-1 bg-emerald-500 text-black font-black text-[7px] py-1 rounded w-full">2.5K 🪙</button>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function trade(id) {
+            vib(100);
+            if(inventory[id] >= 3) { inventory[id] -= 3; updateGlobalCoins(2500); myConfetti({particleCount:100}); renderInventory(); }
+        }
+
+        // ================= TIENDA =================
+        const sCont = document.getElementById('shop-container');
+        shopItems.forEach(i => {
+            sCont.innerHTML += `
+                <div class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl flex justify-between items-center shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">${i.icon}</span>
+                        <div><h4 class="font-bold text-[10px] text-white">${i.name}</h4><p class="text-[8px] text-gray-400">${i.desc}</p></div>
+                    </div>
+                    <button onclick="buyC('${i.name}', ${i.cost})" class="bg-gradient-to-r from-amber-500 to-yellow-600 text-black font-black text-[9px] px-2 py-1.5 rounded-lg active:scale-95 whitespace-nowrap">
+                        ${(i.cost/1000)}k 🪙
+                    </button>
+                </div>
+            `;
+        });
+        function buyC(name, cost) {
+            vib(50);
+            if(globalCoins >= cost) { updateGlobalCoins(-cost); alert(`🎉 ¡COMPRADO!\nPremio: "${name}"\nCobralo en la vida real.`); myConfetti({particleCount: 200}); }
+            else { alert("Monedas insuficientes."); }
+        }
+
+        // ================= LOGROS (ACHIEVEMENTS) =================
+        const achievements = [
+            { id: 'a1', icon: '🐣', title: 'Primeros Pasos', desc: 'Gana tus primeras 1,000 monedas.', req: 1000 },
+            { id: 'a2', icon: '🏃', title: 'Calentando', desc: 'Llega a 10,000 monedas.', req: 10000 },
+            { id: 'a3', icon: '🎧', title: 'Melómano', desc: 'Alcanza 50,000 monedas.', req: 50000 },
+            { id: 'a4', icon: '🦇', title: 'Caballero de la Noche', desc: 'Suma 100,000 monedas.', req: 100000 },
+            { id: 'a5', icon: '🐺', title: 'El Brujo Blanco', desc: 'Consigue 500,000 monedas.', req: 500000 },
+            { id: 'a6', icon: '🏔️', title: 'Conquistador de Ixtapa', desc: 'Farma 2,500,000 monedas.', req: 2500000 },
+            { id: 'a7', icon: '🌵', title: 'Maestro Tequilero', desc: 'Logra los 5,000,000 monedas.', req: 5000000 },
+            { id: 'a8', icon: '👑', title: 'Dios Absoluto', desc: 'Llega a 10,000,000 monedas.', req: 10000000 }
+        ];
+
+        function checkAchievements() {
+            // Se invoca silenciosamente al ganar monedas
+            if(document.getElementById('page-achievements').classList.contains('hidden') === false) {
+                renderAchievements();
+            }
+        }
+
+        function renderAchievements() {
+            const cont = document.getElementById('achievements-container'); cont.innerHTML = '';
+            achievements.forEach(a => {
+                const unlocked = totalFarmed >= a.req;
+                cont.innerHTML += `
+                    <div class="bg-slate-800 p-2 rounded-xl flex flex-col items-center text-center ${unlocked ? 'border border-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'achievement-locked border border-slate-700'}">
+                        <span class="text-3xl mb-1">${a.icon}</span>
+                        <h4 class="text-[10px] font-black text-white leading-tight">${a.title}</h4>
+                        <p class="text-[8px] text-gray-400 mt-1">${a.desc}</p>
+                    </div>
+                `;
+            });
+        }
+
+    </script>
+</body>
+</html>
